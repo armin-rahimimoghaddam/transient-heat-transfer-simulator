@@ -55,6 +55,14 @@ The program is designed to support all three tank configurations. However, compl
 - Total external net heat loss
 - Energy balance error
 
+## Software Interface and Sample Results
+
+The screenshot below shows a 60-day simulation for the 35,000 m³ storage tank, including solar radiation and wind effects.
+
+In this example, the fuel temperature decreased from 20°C to approximately 12.73°C as the ambient temperature gradually dropped from 20°C to -2°C.
+
+![Heat transfer simulator interface and results](images/simulation-results.png)
+
 ## Model Limitations
 
 The model assumes a uniform temperature within each control volume. It does not resolve local temperature distributions, fluid flow or thermal stratification.
