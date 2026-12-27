@@ -1,13 +1,106 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdint.h>
-#include "cs50.h"
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
 
 #define SMALL 1e-6
+
+// ===================== Standard C input functions =====================
+
+#define INPUT_BUFFER_SIZE 256
+
+// Read one complete input line, preserving the order used by files and the GUI.
+// Return 0 for an overlong line so the caller can ask for the value again.
+// Stop on EOF or a read error instead of waiting forever for missing input.
+static int read_input_line(const char *prompt, char *line, size_t size)
+{
+    fputs(prompt, stdout);
+    fflush(stdout);
+
+    if (fgets(line, (int) size, stdin) == NULL) {
+        fprintf(stderr, "\nInput ended or could not be read: %s\n", prompt);
+        exit(EXIT_FAILURE);
+    }
+
+    if (strchr(line, '\n') == NULL && !feof(stdin)) {
+        int ch;
+        do {
+            ch = getchar();
+        } while (ch != '\n' && ch != EOF);
+
+        fprintf(stderr, "Input is too long. Enter one number per line.\n");
+        return 0;
+    }
+
+    return 1;
+}
+
+// Check that no characters other than whitespace follow the number.
+static int only_whitespace(const char *text)
+{
+    while (*text != '\0') {
+        if (!isspace((unsigned char) *text)) {
+            return 0;
+        }
+        text++;
+    }
+    return 1;
+}
+
+// Replacement for the CS50 integer input function.
+static int get_int(const char *prompt)
+{
+    char line[INPUT_BUFFER_SIZE];
+
+    for (;;) {
+        if (!read_input_line(prompt, line, sizeof line)) {
+            continue;
+        }
+
+        char *end;
+        errno = 0;
+        long value = strtol(line, &end, 10);
+
+        if (end != line && errno == 0 &&
+            value >= INT_MIN && value <= INT_MAX &&
+            only_whitespace(end)) {
+            return (int) value;
+        }
+
+        fprintf(stderr, "Invalid integer. Please try again.\n");
+    }
+}
+
+// Replacement for the CS50 floating-point input function.
+static double get_double(const char *prompt)
+{
+    char line[INPUT_BUFFER_SIZE];
+
+    for (;;) {
+        if (!read_input_line(prompt, line, sizeof line)) {
+            continue;
+        }
+
+        char *end;
+        errno = 0;
+        double value = strtod(line, &end);
+
+        if (end != line && errno == 0 && isfinite(value) &&
+            only_whitespace(end)) {
+            return value;
+        }
+
+        fprintf(stderr, "Invalid number. Please try again.\n");
+    }
+}
 
 // ===================== Functions =====================
 
